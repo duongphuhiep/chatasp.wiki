@@ -4,6 +4,8 @@
 https://docs.microsoft.com/en-us/aspnet/core/mvc/controllers/actions  
 https://docs.microsoft.com/en-us/aspnet/core/mvc/models/formatting
 
+* `return View(customer);`
+
 * HTTP Status Code: `return BadRequest();`
 
 * Formated Response: `return Json(customer);`
