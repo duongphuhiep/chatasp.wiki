@@ -7,6 +7,7 @@ To register a new User
 * `UsersController.Register()` uses the `ValidateModelAttribute` filter. 
   * This filter will perform validation on the `RegisterUserRequest`
   * it will return HTTP status 400 (Bad request) with the validation result in details (see: **Sample 1**)
+  * it will also slim the validation result to **Sample 2** before returning
 
 * the `RegisterUserRequest` object is validating in 2 levels: attribute-level and object-level
   * The attribute-level validation is performed first
@@ -40,7 +41,7 @@ To register a new User
 
 * so client side `vuejs` must to read the details validation result (**sample 1**) in order to display validation error in the form accordingly.
 
-**Sample 1**
+## Sample 1
 ```
 {
 	"Email": {
@@ -123,5 +124,14 @@ To register a new User
 		}],
 		"validationState": 1
 	}
+}
+```
+## sample 2
+```
+{
+	"Email": "The Email field is required.",
+	"NickName": "empty string",
+	"Password": "The Password field is required.",
+	"ConfirmPassword": "The ConfirmPassword field is required."
 }
 ```
