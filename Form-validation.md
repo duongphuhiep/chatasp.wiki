@@ -21,8 +21,9 @@ To register a new User
       [Display(Name = "Dia chi thu dien tu")]
       public string Email { get; set; }
       ```
+    * `NickName` uses a custom attribute-level validation
 
-  * The object-level validation is declared by implementing `IValidatableObject` interface
+  * The object-level validation is declared by implementing `IValidatableObject` interface. Eg: `Password` and `ConfirmPassword` matching is checked on object-level validation:
 
       ```
       public class RegisterUserRequest: IValidatableObject
@@ -36,9 +37,6 @@ To register a new User
         }
       }
       ```
-
-  * `NickName` use a custom attribute-level validation
-  * `Password` and `ConfirmPassword` matching is checked on object-level validation
 
 * so client side `vuejs` must to read the details validation result (**sample 1**) in order to display validation error in the form accordingly.
 
