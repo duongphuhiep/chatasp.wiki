@@ -9,11 +9,34 @@ To register a new User
   * it will return HTTP status 400 (Bad request) with the validation result in details (see: **Sample 1**)
 
 * the `RegisterUserRequest` object is validating in 2 levels: attribute-level and object-level
-  * the attribute-level validation is declared via Annotation
-    * The built-in validation are `[Required]`, `[EmailAddress]`, `[Range(0, 999.99)]`, `[RegularExpression]`, `[StringLength]`, `[Url]`, `[Compare]`...
-  * The object-level validation is declared by implementing `IValidatableObject` interface 
   * The attribute-level validation is performed first
   * The object-level validation is performed only if the attribute-level validation passed
+  * the attribute-level validation is declared via Annotation
+    * The built-in validation are `[Required]`, `[EmailAddress]`, `[Range(0, 999.99)]`, `[RegularExpression]`, `[StringLength]`, `[Url]`, `[Compare]`...
+    * Eg:
+
+      ```
+      [Required(ErrorMessage = "The NickName field is required.")]
+      [EmailAddress(ErrorMessage = "The Email field is not a valid e-mail address.")]
+      [Display(Name = "Dia chi thu dien tu")]
+      public string Email { get; set; }
+      ```
+
+  * The object-level validation is declared by implementing `IValidatableObject` interface
+
+      ```
+      public class RegisterUserRequest: IValidatableObject
+      {
+        ...
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+          if (Password!=ConfirmPassword) {
+            yield return new ValidationResult("Password and Password confirmation mismatched", new[] {nameof(Password), nameof(ConfirmPassword)});
+          }
+        }
+      }
+      ```
+
   * `NickName` use a custom attribute-level validation
   * `Password` and `ConfirmPassword` matching is checked on object-level validation
 
