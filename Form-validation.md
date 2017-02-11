@@ -126,7 +126,8 @@ To register a new User
 	}
 }
 ```
-## sample 2
+## Sample 2
+it is the slim down version of the **Sample 1** to send over the network
 ```
 {
 	"Email": "The Email field is required.",
