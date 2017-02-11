@@ -9,6 +9,9 @@ To register a new User
   * it will return HTTP status 400 (Bad request) with the validation result in details (see: **Sample 1**)
 
 * the `RegisterUserRequest` object is validating in 2 levels: attribute-level and object-level
+  * the attribute-level validation is declared via Annotation
+    * The built-in validation are `[Required]`, `[EmailAddress]`, `[Range(0, 999.99)]`, `[RegularExpression]`, `[StringLength]`, `[Url]`, `[Compare]`...
+  * The object-level validation is declared by implementing `IValidatableObject` interface 
   * The attribute-level validation is performed first
   * The object-level validation is performed only if the attribute-level validation passed
   * `NickName` use a custom attribute-level validation
