@@ -1,0 +1,103 @@
+To register a new User
+
+* client (`vuejs+axios`) post to `/api/v1.0/Users/Register`
+* which will invoke `UsersController.Register()` method
+* the `newUser` data (in the request body) is parsed into the `RegisterUserRequest` model object
+
+* `UsersController.Register()` uses the `ValidateModelAttribute` filter. 
+  * This filter will perform validation on the `RegisterUserRequest`
+  * it will return HTTP status 400 (Bad request) with the validation result in details (see: **Sample 1**)
+
+* the `RegisterUserRequest` object is validating in 2 levels: attribute-level and object-level
+  * The attribute-level validation is performed first
+  * The object-level validation is performed only if the attribute-level validation passed
+  * `NickName` use a custom attribute-level validation
+  * `Password` and `ConfirmPassword` matching is checked on object-level validation
+
+* so client side `vuejs` must to read the details validation result (**sample 1**) in order to display validation error in the form accordingly.
+
+**Sample 1**
+```
+{
+	"Email": {
+		"childNodes": null,
+		"children": null,
+		"key": "Email",
+		"subKey": {
+			"buffer": "Email",
+			"offset": 0,
+			"length": 5,
+			"value": "Email",
+			"hasValue": true
+		},
+		"isContainerNode": false,
+		"rawValue": null,
+		"attemptedValue": null,
+		"errors": [{
+			"exception": null,
+			"errorMessage": "The Email field is not a valid e-mail address."
+		}],
+		"validationState": 1
+	},
+	"NickName": {
+		"childNodes": null,
+		"children": null,
+		"key": "NickName",
+		"subKey": {
+			"buffer": "NickName",
+			"offset": 0,
+			"length": 8,
+			"value": "NickName",
+			"hasValue": true
+		},
+		"isContainerNode": false,
+		"rawValue": null,
+		"attemptedValue": null,
+		"errors": [{
+			"exception": null,
+			"errorMessage": "empty string"
+		}],
+		"validationState": 1
+	},
+	"Password": {
+		"childNodes": null,
+		"children": null,
+		"key": "Password",
+		"subKey": {
+			"buffer": "Password",
+			"offset": 0,
+			"length": 8,
+			"value": "Password",
+			"hasValue": true
+		},
+		"isContainerNode": false,
+		"rawValue": null,
+		"attemptedValue": null,
+		"errors": [{
+			"exception": null,
+			"errorMessage": "The Password field is required."
+		}],
+		"validationState": 1
+	},
+	"ConfirmPassword": {
+		"childNodes": null,
+		"children": null,
+		"key": "ConfirmPassword",
+		"subKey": {
+			"buffer": "ConfirmPassword",
+			"offset": 0,
+			"length": 15,
+			"value": "ConfirmPassword",
+			"hasValue": true
+		},
+		"isContainerNode": false,
+		"rawValue": null,
+		"attemptedValue": null,
+		"errors": [{
+			"exception": null,
+			"errorMessage": "The ConfirmPassword field is required."
+		}],
+		"validationState": 1
+	}
+}
+```
