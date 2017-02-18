@@ -39,7 +39,7 @@ To register a new User
       }
       ```
 
-* so client side `vuejs` must to read the details validation result (**sample 1**) in order to display validation error in the form accordingly.
+* so client side `vuejs` must to read the details validation result (**sample ~~1~~ 2**) in order to display validation error in the form accordingly.
 
 ## Sample 1
 ```
