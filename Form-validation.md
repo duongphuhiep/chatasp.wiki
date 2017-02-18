@@ -1,10 +1,10 @@
 To register a new User
 
 * client (`vuejs+axios`) post to `/api/v1.0/Users/Register`
-* which will invoke `UsersController.Register()` method
-* the `newUser` data (in the request body) is parsed into the `RegisterUserRequest` model object
+* which will invoke `UsersController.Register([FromBody] RegisterUserRequest req)` method
+* the form data (in the request body) is parsed into the `RegisterUserRequest` model object
 
-* `UsersController.Register()` uses the `ValidateModelAttribute` filter. 
+* `UsersController.Register()` uses the `ValidateModelAttribute` filter: annotate `[ServiceFilter(typeof(ValidateModelAttribute))]`. 
   * This filter will perform validation on the `RegisterUserRequest`
   * it will return HTTP status 400 (Bad request) with the validation result in details (see: **Sample 1**)
   * it will also slim the validation result to **Sample 2** before returning
