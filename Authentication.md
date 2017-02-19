@@ -1,3 +1,75 @@
+# Usage in `chatasp`
+
+1) configure a `AuthenticationScheme` which says that we'll use Cookies to store Auth info, and that the cookies will expired in 2 minutes
+
+```C#
+// Add external authentication middleware below. To configure them please see https://go.microsoft.com/fwlink/?LinkID=532715
+app.UseCookieAuthentication(new CookieAuthenticationOptions()
+{
+    AuthenticationScheme = Global.AUTH_USER_COOKIE,
+    LoginPath = new PathString("/Account/Login/"),
+    AccessDeniedPath = new PathString("/Account/Forbidden/"),
+    AutomaticAuthenticate = true,
+    AutomaticChallenge = true,
+    ExpireTimeSpan = TimeSpan.FromMinutes(2)
+});
+```
+
+2) to login: create the claim and use the `this.HttpContext` of the controller to store it in the right cookies
+```C#
+public async void Login(string email, string hashedPassword)
+{
+	var authUser = await _userStore.Authenticate(email, hashedPassword);
+	if (authUser == null)
+	{
+		return;
+	}
+	var principal = createClaims(authUser.Email, authUser.NickName);
+	await HttpContext.Authentication.SignInAsync(Global.AUTH_USER_COOKIE, principal);
+}
+
+private static ClaimsPrincipal createClaims(string email, string nickName)
+{
+	var id = new ClaimsIdentity();
+	id.AddClaims(new List<Claim>
+	{
+		new Claim(nameof(User.Email), email),
+		new Claim(nameof(User.NickName), nickName)
+	});
+	return new ClaimsPrincipal(id);
+}
+```
+
+3) to logout: simply do `await HttpContext.Authentication.SignOutAsync(Global.AUTH_USER_COOKIE);`
+```C#
+public async Task<IActionResult> Logout()
+{
+    await HttpContext.Authentication.SignOutAsync(Global.AUTH_USER_COOKIE);
+    return RedirectToAction("Index", "Home", new {bye=true});
+}
+```
+
+4) Create a new policy `LOGGED_USER` which required the Claim on both `Email` and `NickName`
+```C#
+services.AddAuthorization(options =>
+{
+    options.AddPolicy(Global.LOGGED_USER,
+        policy => policy.RequireClaim(nameof(User.Email))
+            .RequireClaim(nameof(User.NickName)));
+});
+```
+
+5) Annotate the controller methods which need to be protected with the `LOGGED_USER` policy
+```C#
+[Authorize(Policy = nameof(Global.LOGGED_USER))]
+public string SeeUserSecret()
+{
+    var principal = this.User; //await HttpContext.Authentication.AuthenticateAsync(Global.AUTH_USER_COOKIE);
+    var email = principal?.FindFirst("Email")?.Value; //replace the magic string by nameof(Dal.Models.User.Email)
+    return GetUserSecret(email);
+}
+```
+
 # [Claims-based authentication](http://andrewlock.net/introduction-to-authentication-with-asp-net-core/)
 
 You are taking a flight. First you will be asked at the booking desk to prove the claims you make about your FirstName and LastName etc. Luckily, you remembered your passport, which is an identity that verifies those claims, so you receive your boarding pass and you're on your way to the next step.
@@ -36,75 +108,6 @@ public class ClaimsPrincipal :IPrincipal
 * The Role-based authentication is obsolete. But it is still present in code for backward compatibility
 
 Multiple identities and claims could be used for securing different parts of your application, just as they were at the airport. For example, you may login with a username and password, and be granted a set of claims based on the identity associated with that, which allows you to browse the site. But say you have a particularly sensitive section in your app, that you want to secure further. This could require that you present an additional identity, with additional associated claims, for example by using two factor authentication, or requiring you to re-enter your password. That would allow the current principle to have multiple identities, and to assume the claims of all the provided identities.
-
-# How `chatasp` make use all of these
-
-1) configure a `AuthenticationScheme` which says that we'll use Cookies to store Auth info, and that the cookies will expired in 2 minutes
-
-```C#
-// Add external authentication middleware below. To configure them please see https://go.microsoft.com/fwlink/?LinkID=532715
-app.UseCookieAuthentication(new CookieAuthenticationOptions()
-{
-    AuthenticationScheme = Global.AUTH_USER_COOKIE,
-    LoginPath = new PathString("/Account/Login/"),
-    AccessDeniedPath = new PathString("/Account/Forbidden/"),
-    AutomaticAuthenticate = true,
-    AutomaticChallenge = true,
-    ExpireTimeSpan = TimeSpan.FromMinutes(2)
-});
-```
-
-2) Create a new policy `LOGGED_USER` which required the Claim on both `Email` and `NickName`
-```C#
-services.AddAuthorization(options =>
-{
-    options.AddPolicy(Global.LOGGED_USER,
-        policy => policy.RequireClaim(nameof(User.Email))
-            .RequireClaim(nameof(User.NickName)));
-});
-```
-
-3) Annotate the controller methods which need to be protected
-```
-[Authorize(Policy = nameof(Global.LOGGED_USER))]
-public string SeeUserSecret()
-{
-}
-```
-
-4) to login: create the claim and use the `this.HttpContext` of the controller to store it in the right cookies
-```C#
-public async void Login(string email, string hashedPassword)
-{
-	var authUser = await _userStore.Authenticate(email, hashedPassword);
-	if (authUser == null)
-	{
-		return;
-	}
-	var principal = createClaims(authUser.Email, authUser.NickName);
-	await HttpContext.Authentication.SignInAsync(Global.AUTH_USER_COOKIE, principal);
-}
-
-private static ClaimsPrincipal createClaims(string email, string nickName)
-{
-	var id = new ClaimsIdentity();
-	id.AddClaims(new List<Claim>
-	{
-		new Claim(nameof(User.Email), email),
-		new Claim(nameof(User.NickName), nickName)
-	});
-	return new ClaimsPrincipal(id);
-}
-```
-
-5) to logout: simply do `await HttpContext.Authentication.SignOutAsync(Global.AUTH_USER_COOKIE);`
-```C#
-public async Task<IActionResult> Logout()
-{
-    await HttpContext.Authentication.SignOutAsync(Global.AUTH_USER_COOKIE);
-    return RedirectToAction("Index", "Home", new {bye=true});
-}
-```
 
 
 # [Bearer Token Authentication - Offline Token Validation](https://blogs.msdn.microsoft.com/webdev/2016/10/27/bearer-token-authentication-in-asp-net-core/)
