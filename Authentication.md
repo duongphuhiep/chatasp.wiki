@@ -81,7 +81,7 @@ Finally, once you are through security, you make your way to the VIP lounge, and
 ![](http://andrewlock.net/content/images/2016/08/Untitled.png)
 
 * An `Identity` (= Passport, Driver License, Google..) might have many `Claims` (Passport number, Firstname, Lastname)
-  ```csharp
+```csharp
 public class ClaimsIdentity: IIdentity  
 {
     public string AuthenticationType { get; }
@@ -91,9 +91,9 @@ public class ClaimsIdentity: IIdentity
     public Claim FindFirst(string type) { /*...*/ }
     public Claim HasClaim(string type, string value) { /*...*/ }
 }
-  ```
+```
 * A `Principal` (= a User) might have many `Identity`
-  ```csharp
+```csharp
 public class ClaimsPrincipal :IPrincipal  
 {
     public IIdentity Identity { get; }
@@ -104,7 +104,7 @@ public class ClaimsPrincipal :IPrincipal
     public Claim FindFirst(string type) { /*...*/ }
     public Claim HasClaim(string type, string value) { /*...*/ }
 }
-  ```
+```
 * The Role-based authentication is obsolete. But it is still present in code for backward compatibility
 
 Multiple identities and claims could be used for securing different parts of your application, just as they were at the airport. For example, you may login with a username and password, and be granted a set of claims based on the identity associated with that, which allows you to browse the site. But say you have a particularly sensitive section in your app, that you want to secure further. This could require that you present an additional identity, with additional associated claims, for example by using two factor authentication, or requiring you to re-enter your password. That would allow the current principle to have multiple identities, and to assume the claims of all the provided identities.
