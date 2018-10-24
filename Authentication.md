@@ -127,9 +127,9 @@ A mess of **vocabulary**
 * Requirement
 
 https://solliance.net/products/policyserver
-Policy hierarchy
-IDENTITY != PERMISSIONS
-IDENTITY + PERMISSIONS == AUTHORIZATION
+Policy hierarchy  
+IDENTITY != PERMISSIONS  
+IDENTITY + PERMISSIONS == AUTHORIZATION  
  * Role-based authorization
  * Permission-based authorization
 
